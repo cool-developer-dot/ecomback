@@ -1,0 +1,253 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    .card { background: #111827; color: #e5e7eb; border: 1px solid #1f2937; border-radius: .5rem; }
+    .card h6 { color: #9ca3af; margin: 0; font-size: 14px; }
+    .badge-pending { background-color: #f59e0b; }
+    .badge-paid { background-color: #10b981; }
+    .badge-shipped { background-color: #3b82f6; }
+    .badge-completed { background-color: #16a34a; }
+    .badge-cancelled { background-color: #ef4444; }
+    .dashboard-container { max-width: 1200px; margin: 0 auto; padding: 10px; height: 100vh; }
+    .stats-row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .stat-card { flex: 1; padding: 10px; text-align: center; }
+    .stat-value { font-size: 20px; font-weight: bold; margin-top: 2px; }
+    .main-content { display: flex; gap: 15px; height: calc(100vh - 120px); }
+    .chart-container { flex: 2; }
+    .circle-container { flex: 1; text-align: center; }
+    .percentage-list { margin-top: 8px; text-align: left; }
+    .percentage-item { display: flex; justify-content: space-between; margin-bottom: 4px; padding: 2px 0; font-size: 12px; }
+    .percentage-label { color: #9ca3af; }
+    .percentage-value { font-weight: bold; }
+    .chart-card { height: 100%; display: flex; flex-direction: column; }
+    .chart-card .card-body { flex: 1; display: flex; flex-direction: column; }
+    .chart-wrapper { flex: 1; position: relative; }
+  </style>
+{% endblock %}
+
+{% block main_content %}
+<div class="dashboard-container">
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="card stat-card">
+      <h6>Total Revenue</h6>
+      <div class="stat-value" id="revenueCounter">{{ total_revenue }}</div>
+    </div>
+    <div class="card stat-card">
+      <h6>Orders</h6>
+      <div class="stat-value" id="ordersCounter">{{ orders_count }}</div>
+    </div>
+    <div class="card stat-card">
+      <h6>Customers</h6>
+      <div class="stat-value" id="customersCounter">{{ customers_count }}</div>
+    </div>
+    <div class="card stat-card">
+      <h6>Products</h6>
+      <div class="stat-value" id="productsCounter">{{ products_count }}</div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Main Chart -->
+    <div class="chart-container">
+      <div class="card chart-card p-2">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="m-0">Sales (Last <span id="rangeLabel">30</span> days)</h6>
+          <select id="rangeSelect" class="form-select form-select-sm" style="max-width: 100px; font-size: 12px;">
+            <option value="7">7 days</option>
+            <option value="14">14 days</option>
+            <option value="30" selected>30 days</option>
+            <option value="90">90 days</option>
+          </select>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="salesChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Circle Chart -->
+    <div class="circle-container">
+      <div class="card chart-card p-2">
+        <h6>Category Share</h6>
+        <div class="chart-wrapper">
+          <canvas id="categoryChart"></canvas>
+        </div>
+        <div class="percentage-list" id="percentageList">
+          <!-- Percentages will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function animateCounter(el, toValue, duration=800) {
+    const start = 0;
+    const startTs = performance.now();
+    const formatter = new Intl.NumberFormat();
+    function tick(ts){
+      const p = Math.min(1, (ts - startTs) / duration);
+      el.textContent = formatter.format(Math.round(start + (toValue - start) * p));
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('DOMContentLoaded', async function(){
+    const rev = parseFloat('{{ total_revenue|default:0 }}');
+    animateCounter(document.getElementById('revenueCounter'), isNaN(rev)?0:rev);
+    animateCounter(document.getElementById('ordersCounter'), parseInt('{{ orders_count|default:0 }}'));
+    animateCounter(document.getElementById('customersCounter'), parseInt('{{ customers_count|default:0 }}'));
+    animateCounter(document.getElementById('productsCounter'), parseInt('{{ products_count|default:0 }}'));
+
+    let salesChart;
+    async function loadSales(days){
+      document.getElementById('rangeLabel').textContent = days;
+      const res = await fetch('{% url "admin:dashboard:admin-sales-timeseries" %}?days=' + days, {headers: {"X-Requested-With": "XMLHttpRequest"}});
+      const data = await res.json();
+      const ctx = document.getElementById('salesChart');
+      const cfg = {
+        type: 'line',
+        data: {
+          labels: data.labels,
+          datasets: [
+            { 
+              label: 'Revenue', 
+              data: data.revenue, 
+              borderColor: '#22c55e', 
+              backgroundColor: 'rgba(34,197,94,0.2)', 
+              tension: 0.4, 
+              yAxisID: 'y',
+              fill: true,
+              pointRadius: 3,
+              pointHoverRadius: 5
+            },
+            { 
+              label: 'Orders', 
+              data: data.orders, 
+              borderColor: '#3b82f6', 
+              backgroundColor: 'rgba(59,130,246,0.2)', 
+              tension: 0.4, 
+              yAxisID: 'y1',
+              fill: true,
+              pointRadius: 3,
+              pointHoverRadius: 5
+            },
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            intersect: false,
+            mode: 'index'
+          },
+          scales: {
+            y: { 
+              position: 'left', 
+              grid: { color: '#1f2937' },
+              ticks: { color: '#9ca3af', font: { size: 10 } }
+            },
+            y1: { 
+              position: 'right', 
+              grid: { drawOnChartArea: false },
+              ticks: { color: '#9ca3af', font: { size: 10 } }
+            },
+            x: { 
+              grid: { color: '#1f2937' },
+              ticks: { color: '#9ca3af', font: { size: 10 } }
+            }
+          },
+          plugins: { 
+            legend: { 
+              labels: { color: '#e5e7eb', font: { size: 11 } },
+              position: 'top'
+            },
+            tooltip: {
+              backgroundColor: '#1f2937',
+              titleColor: '#e5e7eb',
+              bodyColor: '#e5e7eb',
+              borderColor: '#374151',
+              borderWidth: 1
+            }
+          }
+        }
+      };
+      if (salesChart) { salesChart.destroy(); }
+      salesChart = new Chart(ctx, cfg);
+    }
+
+    async function loadCategoryShare(){
+      const res = await fetch('{% url "admin:dashboard:admin-category-share" %}', {headers: {"X-Requested-With": "XMLHttpRequest"}});
+      const data = await res.json();
+      const ctx = document.getElementById('categoryChart');
+      
+      // Calculate percentages
+      const total = data.values.reduce((sum, val) => sum + val, 0);
+      const percentages = data.values.map(val => ((val / total) * 100).toFixed(1));
+      
+      // Create percentage list HTML
+      const percentageList = document.getElementById('percentageList');
+      percentageList.innerHTML = '';
+      data.labels.forEach((label, i) => {
+        const item = document.createElement('div');
+        item.className = 'percentage-item';
+        item.innerHTML = `
+          <span class="percentage-label">${label}</span>
+          <span class="percentage-value">${percentages[i]}%</span>
+        `;
+        percentageList.appendChild(item);
+      });
+      
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: { 
+          labels: data.labels, 
+          datasets: [{ 
+            data: data.values, 
+            backgroundColor: ['#60a5fa','#a78bfa','#34d399','#f87171','#facc15','#f472b6'],
+            borderWidth: 2,
+            borderColor: '#1f2937'
+          }] 
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          plugins: { 
+            legend: { 
+              display: false  // Hide legend since we show percentages below
+            },
+            tooltip: {
+              backgroundColor: '#1f2937',
+              titleColor: '#e5e7eb',
+              bodyColor: '#e5e7eb',
+              borderColor: '#374151',
+              borderWidth: 1,
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.parsed;
+                  const total = context.dataset.data.reduce((sum, val) => sum + val, 0);
+                  const percentage = ((value / total) * 100).toFixed(1);
+                  return `${label}: $${value.toFixed(2)} (${percentage}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    document.getElementById('rangeSelect').addEventListener('change', (e)=> loadSales(e.target.value));
+    await loadSales(30);
+    await loadCategoryShare();
+  });
+</script>
+{% endblock %}
+

@@ -1,0 +1,166 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    .card { background: #111827; color: #e5e7eb; border: 1px solid #1f2937; border-radius: .5rem; }
+    .table thead th { color: #93c5fd; }
+  </style>
+{% endblock %}
+
+{% block main_content %}
+<div class="container-fluid py-1">
+  <div class="d-flex justify-content-between align-items-center mb-2 gap-2 flex-wrap">
+    <h5 class="m-0">Reports & Analytics</h5>
+    <div class="d-flex gap-2">
+      <a class="btn btn-sm btn-outline-light" href="{% url 'admin:dashboard:admin-export-summary-pdf' %}">Export PDF</a>
+      <a class="btn btn-sm btn-outline-light" href="{% url 'admin:dashboard:admin-export-sales-csv' %}">Sales CSV</a>
+      <a class="btn btn-sm btn-outline-light" href="{% url 'admin:dashboard:admin-export-products-csv' %}">Products CSV</a>
+      <a class="btn btn-sm btn-outline-light" href="{% url 'admin:dashboard:admin-export-category-csv' %}">Category CSV</a>
+    </div>
+  </div>
+
+  <div class="card p-2 mb-2">
+    <div class="row g-2">
+      <div class="col-6 col-md-3"><input id="start" type="date" class="form-control form-control-sm"></div>
+      <div class="col-6 col-md-3"><input id="end" type="date" class="form-control form-control-sm"></div>
+      <div class="col-6 col-md-3">
+        <select id="granularity" class="form-select form-select-sm">
+          <option value="day">By day</option>
+          <option value="week">By week</option>
+          <option value="month" selected>By month</option>
+          <option value="year">By year</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3 d-flex justify-content-end"><button id="apply" class="btn btn-sm btn-primary">Apply</button></div>
+    </div>
+  </div>
+
+  <div class="row g-2">
+    <div class="col-12 col-xl-8">
+      <div class="card p-2">
+        <h6 class="mb-1">Sales Trends</h6>
+        <div style="height: 220px;"><canvas id="salesChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-12 col-xl-4">
+      <div class="card p-2">
+        <h6 class="mb-1">Category Sales</h6>
+        <div style="height: 220px;"><canvas id="categoryChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-2 mt-1">
+    <div class="col-12 col-xl-5">
+      <div class="card p-2">
+        <h6 class="mb-1">Acquisition</h6>
+        <div class="d-flex gap-3 flex-wrap small mb-1">
+          <div>New: <span id="metricNew">0</span></div>
+          <div>Returning: <span id="metricReturning">0</span></div>
+          <div>Total: <span id="metricTotal">0</span></div>
+          <div>Repeat rate: <span id="metricRepeat">0%</span></div>
+        </div>
+        <div style="height: 180px;"><canvas id="acqChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-12 col-xl-7">
+      <div class="card p-2">
+        <div class="d-flex justify-content-between align-items-center">
+          <h6 class="mb-1">Products</h6>
+          <div class="small text-muted">Top and slow movers</div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-dark table-striped align-middle mb-0">
+            <thead><tr><th style="width:52%">Top Selling</th><th class="text-end" style="width:12%">Qty</th><th class="text-end" style="width:16%">Amount</th><th style="width:20%">Slow Movers</th></tr></thead>
+            <tbody id="productsBody"><tr><td colspan="4" class="text-center text-muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const apiSales = "{% url 'admin:dashboard:admin-reports-sales' %}";
+  const apiCategory = "{% url 'admin:dashboard:admin-reports-category' %}";
+  const apiAcq = "{% url 'admin:dashboard:admin-reports-acquisition' %}";
+  const apiProducts = "{% url 'admin:dashboard:admin-reports-products' %}";
+
+  let salesChart, categoryChart, acqChart;
+
+  async function loadSales(){
+    const params = new URLSearchParams();
+    const g = document.getElementById('granularity').value;
+    if (g) params.set('granularity', g);
+    const start = document.getElementById('start').value; if (start) params.set('start', start);
+    const end = document.getElementById('end').value; if (end) params.set('end', end);
+    const res = await fetch(apiSales + '?' + params.toString());
+    const data = await res.json();
+    const ctx = document.getElementById('salesChart');
+    const cfg = { type: 'line', data: { labels: data.labels, datasets: [
+      { label: 'Revenue', data: data.revenue, borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.15)', tension: .3, yAxisID: 'y' },
+      { label: 'Orders', data: data.orders, borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,0.15)', tension: .3, yAxisID: 'y1' },
+    ] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: '#1f2937' } }, y1: { position:'right', grid:{ drawOnChartArea: false } }, x: { grid: { color:'#1f2937' } } }, plugins: { legend: { labels: { color: '#e5e7eb' } } } } };
+    if (salesChart) salesChart.destroy();
+    salesChart = new Chart(ctx, cfg);
+  }
+
+  async function loadCategory(){
+    const params = new URLSearchParams();
+    const start = document.getElementById('start').value; if (start) params.set('start', start);
+    const end = document.getElementById('end').value; if (end) params.set('end', end);
+    const res = await fetch(apiCategory + '?' + params.toString());
+    const data = await res.json();
+    const ctx = document.getElementById('categoryChart');
+    if (categoryChart) categoryChart.destroy();
+    categoryChart = new Chart(ctx, { type: 'doughnut', data: { labels: data.labels, datasets: [{ data: data.values, backgroundColor: ['#60a5fa','#a78bfa','#34d399','#f87171','#facc15','#f472b6','#22c55e','#f59e0b'] }] }, options: { plugins: { legend: { labels: { color: '#e5e7eb' } } }, responsive: true, maintainAspectRatio: false } });
+  }
+
+  async function loadAcq(){
+    const params = new URLSearchParams();
+    const start = document.getElementById('start').value; if (start) params.set('start', start);
+    const end = document.getElementById('end').value; if (end) params.set('end', end);
+    const res = await fetch(apiAcq + '?' + params.toString());
+    const data = await res.json();
+    document.getElementById('metricNew').textContent = data.summary.new_customers;
+    document.getElementById('metricReturning').textContent = data.summary.returning_customers;
+    document.getElementById('metricTotal').textContent = data.summary.total_customers;
+    document.getElementById('metricRepeat').textContent = (data.summary.repeat_rate * 100).toFixed(1) + '%';
+    const ctx = document.getElementById('acqChart');
+    if (acqChart) acqChart.destroy();
+    acqChart = new Chart(ctx, { type: 'bar', data: { labels: data.series.labels, datasets: [{ label: 'New customers', data: data.series.values, backgroundColor: '#60a5fa' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e5e7eb' } } }, scales: { x: { grid: { color:'#1f2937' } }, y: { grid: { color:'#1f2937' } } } } });
+  }
+
+  async function loadProducts(){
+    const params = new URLSearchParams();
+    const start = document.getElementById('start').value; if (start) params.set('start', start);
+    const end = document.getElementById('end').value; if (end) params.set('end', end);
+    const res = await fetch(apiProducts + '?' + params.toString());
+    const data = await res.json();
+    const tbody = document.getElementById('productsBody');
+    const len = Math.max(data.top.length, data.slow.length);
+    tbody.innerHTML = Array.from({length: len}).map((_, i) => {
+      const t = data.top[i];
+      const s = data.slow[i];
+      return `<tr>
+        <td>${t ? `${t.name} <span class=\"text-muted small\">(${t.sku})</span>` : ''}</td>
+        <td class="text-end">${t ? t.qty : ''}</td>
+        <td class="text-end">${t ? ('$' + t.amount.toFixed(2)) : ''}</td>
+        <td>${s ? `${s.name} <span class=\"text-muted small\">(${s.sku})</span>` : ''}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function loadAll(){
+    await Promise.all([loadSales(), loadCategory(), loadAcq(), loadProducts()]);
+  }
+
+  document.getElementById('apply').addEventListener('click', loadAll);
+  document.addEventListener('DOMContentLoaded', loadAll);
+</script>
+{% endblock %}
+
+

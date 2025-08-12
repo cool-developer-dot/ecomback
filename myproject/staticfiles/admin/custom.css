@@ -1,0 +1,58 @@
+body {
+  background-color: #0f1115;
+}
+
+html, body { height: 100%; }
+
+.content {
+  color: #e5e7eb;
+}
+
+.module h2, .module caption, .inline-group h2 {
+  background: #111827;
+  color: #f9fafb;
+}
+
+/* Admin layout */
+.admin-layout {
+  display: flex;
+  height: calc(100vh - 70px); /* keep the whole admin to one page height */
+  min-height: 0; /* allow children to shrink inside flex */
+}
+.admin-aside {
+  width: 240px;
+  flex: 0 0 240px; /* prevent collapse in flex container */
+  background: #0b1220;
+  border-right: 1px solid #1f2937;
+  padding: 16px 8px;
+  overflow: auto; /* scroll inside sidebar if content grows */
+}
+.admin-aside.is-hidden { display: none; }
+.admin-aside .nav-link { color: #e5e7eb; padding: 10px 12px; border-radius: 6px; }
+.admin-aside .nav-link:hover { background: #111827; color: #fff; }
+.admin-main { flex: 1 1 auto; padding: 10px 10px 4px 10px; min-width: 0; overflow: auto; }
+
+/* Limit tall sections to keep one-page length */
+.recent-orders { max-height: 240px; overflow: auto; }
+/* Status badges */
+.badge-pending { background-color: #f59e0b; }
+.badge-shipped { background-color: #3b82f6; }
+.badge-delivered { background-color: #16a34a; }
+.badge-cancelled { background-color: #ef4444; }
+
+
+/* Mobile behavior */
+@media (max-width: 768px) {
+  .admin-aside { position: fixed; z-index: 1000; height: 100vh; left: 0; top: 0; transform: translateX(0); }
+  .admin-aside.is-hidden { transform: translateX(-110%); display: block; }
+  .admin-main { padding: 12px; }
+  .input-group.input-group-sm { width: 100%; }
+  .d-md-none#sidebarToggle { display: inline-block; }
+}
+
+/* Touch-friendly controls */
+@media (pointer: coarse) {
+  .btn, .form-control, .form-select { min-height: 40px; font-size: 16px; }
+  .btn-group-sm > .btn, .btn-sm { padding: .5rem .75rem; font-size: 0.95rem; }
+}
+

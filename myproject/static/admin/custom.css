@@ -1,0 +1,347 @@
+body {
+  background-color: #0f1115;
+}
+
+html, body { height: 100%; }
+
+.content {
+  color: #e5e7eb;
+}
+
+.module h2, .module caption, .inline-group h2 {
+  background: #111827;
+  color: #f9fafb;
+}
+
+/* Login page styling - Blue background */
+.login {
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.login::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="10" cy="60" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="90" cy="40" r="0.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+  opacity: 0.2;
+  animation: float 20s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(1deg); }
+}
+
+.login .form-row {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 40px;
+  max-width: 400px;
+  width: 90%;
+  position: relative;
+  z-index: 10;
+  transform: translateY(0);
+  transition: all 0.3s ease;
+}
+
+.login .form-row:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 35px 70px rgba(0, 0, 0, 0.4);
+}
+
+.login .form-row h1 {
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  color: white;
+  padding: 20px;
+  margin: -40px -40px 30px -40px;
+  border-radius: 20px 20px 0 0;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.login .form-row label {
+  color: #374151;
+  font-weight: 600;
+  margin-bottom: 8px;
+  display: block;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.login .form-row input[type="text"],
+.login .form-row input[type="password"] {
+  width: 100%;
+  padding: 15px 20px;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.9);
+  box-sizing: border-box;
+}
+
+.login .form-row input[type="text"]:focus,
+.login .form-row input[type="password"]:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  transform: translateY(-2px);
+}
+
+.login .submit-row {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.login .submit-row input[type="submit"] {
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  color: white;
+  border: none;
+  padding: 15px 40px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+  width: 100%;
+}
+
+.login .submit-row input[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 35px rgba(59, 130, 246, 0.4);
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+}
+
+.login .submit-row input[type="submit"]:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+}
+
+/* Floating particles animation */
+.login::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.3) 0%, transparent 50%),
+              radial-gradient(circle at 80% 20%, rgba(30, 64, 175, 0.3) 0%, transparent 50%),
+              radial-gradient(circle at 40% 40%, rgba(96, 165, 250, 0.3) 0%, transparent 50%);
+  animation: pulse 8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.05); }
+}
+
+/* Navigation button hover fixes - Higher specificity to override Bootstrap */
+.nav-global .btn-outline-light:hover,
+#header .btn-outline-light:hover,
+.admin-layout .btn-outline-light:hover,
+.btn-outline-light:hover {
+  background-color: #fbbf24 !important; /* Yellow background */
+  border-color: #fbbf24 !important; /* Yellow border */
+  color: #000 !important; /* Black text for contrast */
+}
+
+.nav-global .btn-outline-light:focus,
+#header .btn-outline-light:focus,
+.admin-layout .btn-outline-light:focus,
+.btn-outline-light:focus {
+  background-color: #fbbf24 !important;
+  border-color: #fbbf24 !important;
+  color: #000 !important;
+  box-shadow: 0 0 0 0.2rem rgba(251, 191, 36, 0.25) !important;
+}
+
+.nav-global .btn-outline-light:active,
+#header .btn-outline-light:active,
+.admin-layout .btn-outline-light:active,
+.btn-outline-light:active {
+  background-color: #f59e0b !important; /* Darker yellow when clicked */
+  border-color: #f59e0b !important;
+  color: #000 !important;
+}
+
+/* Force override for all button states */
+.btn.btn-outline-light:hover,
+.btn.btn-outline-light:focus,
+.btn.btn-outline-light:active {
+  background-color: #fbbf24 !important;
+  border-color: #fbbf24 !important;
+  color: #000 !important;
+}
+
+/* Admin layout */
+.admin-layout {
+  display: flex;
+  height: calc(100vh - 70px); /* keep the whole admin to one page height */
+  min-height: 0; /* allow children to shrink inside flex */
+}
+.admin-aside {
+  width: 240px;
+  flex: 0 0 240px; /* prevent collapse in flex container */
+  background: #0b1220;
+  border-right: 1px solid #1f2937;
+  padding: 16px 8px;
+  overflow: auto; /* scroll inside sidebar if content grows */
+}
+.admin-aside.is-hidden { display: none; }
+.admin-aside .nav-link { color: #e5e7eb; padding: 10px 12px; border-radius: 6px; }
+.admin-aside .nav-link:hover { background: #111827; color: #fff; }
+.admin-main { flex: 1 1 auto; padding: 10px 10px 4px 10px; min-width: 0; overflow: auto; }
+
+/* Limit tall sections to keep one-page length */
+.recent-orders { max-height: 240px; overflow: auto; }
+/* Status badges */
+.badge-pending { background-color: #f59e0b; }
+.badge-shipped { background-color: #3b82f6; }
+.badge-delivered { background-color: #16a34a; }
+.badge-cancelled { background-color: #ef4444; }
+
+
+/* Mobile behavior */
+@media (max-width: 768px) {
+  .admin-aside { position: fixed; z-index: 1000; height: 100vh; left: 0; top: 0; transform: translateX(0); }
+  .admin-aside.is-hidden { transform: translateX(-110%); display: block; }
+  .admin-main { padding: 12px; }
+  .input-group.input-group-sm { width: 100%; }
+  .d-md-none#sidebarToggle { display: inline-block; }
+}
+
+/* Touch-friendly controls */
+@media (pointer: coarse) {
+  .btn, .form-control, .form-select { min-height: 40px; font-size: 16px; }
+  .btn-group-sm > .btn, .btn-sm { padding: .5rem .75rem; font-size: 0.95rem; }
+}
+
+/* Delete button styling */
+.deletelink,
+a.deletelink,
+input[type="submit"].deletelink,
+.btn-delete {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;
+  color: white !important;
+  border: none !important;
+  padding: 8px 16px !important;
+  border-radius: 6px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  display: inline-block !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+.deletelink:hover,
+a.deletelink:hover,
+input[type="submit"].deletelink:hover,
+.btn-delete:hover {
+  background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4) !important;
+  color: white !important;
+  text-decoration: none !important;
+}
+
+.deletelink:active,
+a.deletelink:active,
+input[type="submit"].deletelink:active,
+.btn-delete:active {
+  background: linear-gradient(135deg, #991b1b 0%, #b91c1c 100%) !important;
+  transform: translateY(0) !important;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3) !important;
+}
+
+/* Admin action buttons */
+.object-tools a,
+.object-tools input[type="submit"] {
+  background: linear-gradient(135deg, #374151 0%, #4b5563 100%) !important;
+  color: white !important;
+  border: none !important;
+  padding: 8px 16px !important;
+  border-radius: 6px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  display: inline-block !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  box-shadow: 0 2px 8px rgba(55, 65, 81, 0.3) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  margin-left: 8px !important;
+}
+
+.object-tools a:hover,
+.object-tools input[type="submit"]:hover {
+  background: linear-gradient(135deg, #1f2937 0%, #374151 100%) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(55, 65, 81, 0.4) !important;
+  color: white !important;
+  text-decoration: none !important;
+}
+
+.object-tools a:active,
+.object-tools input[type="submit"]:active {
+  background: linear-gradient(135deg, #111827 0%, #1f2937 100%) !important;
+  transform: translateY(0) !important;
+  box-shadow: 0 2px 6px rgba(55, 65, 81, 0.3) !important;
+}
+
+/* Form submit buttons */
+.submit-row input[type="submit"],
+.submit-row input[type="button"] {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+  color: white !important;
+  border: none !important;
+  padding: 10px 20px !important;
+  border-radius: 6px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease !important;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  margin-right: 8px !important;
+}
+
+.submit-row input[type="submit"]:hover,
+.submit-row input[type="button"]:hover {
+  background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4) !important;
+}
+
+.submit-row input[type="submit"]:active,
+.submit-row input[type="button"]:active {
+  background: linear-gradient(135deg, #065f46 0%, #047857 100%) !important;
+  transform: translateY(0) !important;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.3) !important;
+}
+

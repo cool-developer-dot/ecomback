@@ -1,0 +1,9 @@
+/* Basic styles to hint drag targets and indentation */
+#result_list tbody tr.dragging { opacity: .6; }
+th.field-indented_name { white-space: nowrap; }
+th.field-indented_name .indent { display: inline-block; width: 1rem; }
+
+/* Inline bar for sales figures */
+.sales-bar { height: 8px; background: #1f2937; border-radius: 4px; overflow: hidden; }
+.sales-bar > span { display: block; height: 100%; background: #22c55e; }
+

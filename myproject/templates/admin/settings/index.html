@@ -1,0 +1,155 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <style>
+    .card { background: #111827; color: #e5e7eb; border: 1px solid #1f2937; border-radius: .5rem; }
+    .preview { border-radius: .5rem; padding: 12px; }
+    .preview .btn { border: none; }
+  </style>
+{% endblock %}
+
+{% block main_content %}
+<div class="container-fluid py-1">
+  <h5 class="mb-2">Settings Panel</h5>
+
+  <div class="row g-2">
+    <div class="col-12 col-xl-6">
+      <div class="card p-2 mb-2">
+        <h6>Store Info</h6>
+        <form id="storeForm" method="post" enctype="multipart/form-data" action="{% url 'admin:dashboard:admin-api-store-settings' %}">
+          {% csrf_token %}
+          <div class="row g-2">
+            <div class="col-12 col-md-6"><label class="form-label small">Name</label><input name="name" class="form-control form-control-sm" required></div>
+            <div class="col-12 col-md-6"><label class="form-label small">Logo</label><input type="file" name="logo" class="form-control form-control-sm"></div>
+            <div class="col-12 col-md-6"><label class="form-label small">Email</label><input name="email" class="form-control form-control-sm"></div>
+            <div class="col-12 col-md-6"><label class="form-label small">Phone</label><input name="phone" class="form-control form-control-sm"></div>
+            <div class="col-12"><label class="form-label small">Address</label><input name="address" class="form-control form-control-sm"></div>
+            <div class="col-8 col-md-6"><label class="form-label small">City</label><input name="city" class="form-control form-control-sm"></div>
+            <div class="col-4 col-md-6"><label class="form-label small">Country</label><input name="country" class="form-control form-control-sm"></div>
+          </div>
+          <div class="text-end mt-2"><button class="btn btn-sm btn-primary">Save</button></div>
+        </form>
+      </div>
+
+      <div class="card p-2 mb-2">
+        <h6>Payment Gateways</h6>
+        <form id="paymentForm" method="post" action="{% url 'admin:dashboard:admin-api-payment-settings' %}">
+          {% csrf_token %}
+          <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="stripe_enabled" id="stripeEnabled"><label class="form-check-label" for="stripeEnabled">Stripe</label></div>
+          <div class="row g-2 mt-1">
+            <div class="col-12 col-md-6"><label class="form-label small">Publishable Key</label><input name="stripe_publishable_key" class="form-control form-control-sm"></div>
+            <div class="col-12 col-md-6"><label class="form-label small">Secret Key</label><input name="stripe_secret_key" class="form-control form-control-sm"></div>
+          </div>
+          <hr class="text-secondary">
+          <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="paypal_enabled" id="paypalEnabled"><label class="form-check-label" for="paypalEnabled">PayPal</label></div>
+          <div class="row g-2 mt-1">
+            <div class="col-12 col-md-6"><label class="form-label small">Client ID</label><input name="paypal_client_id" class="form-control form-control-sm"></div>
+            <div class="col-12 col-md-6"><label class="form-label small">Secret</label><input name="paypal_secret" class="form-control form-control-sm"></div>
+          </div>
+          <hr class="text-secondary">
+          <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="cod_enabled" id="codEnabled" checked><label class="form-check-label" for="codEnabled">Cash on Delivery</label></div>
+          <div class="text-end mt-2"><button class="btn btn-sm btn-primary">Save</button></div>
+        </form>
+      </div>
+
+      <div class="card p-2 mb-2">
+        <h6>Shipping & Tax</h6>
+        <div class="small text-muted mb-1">Manage shipping methods and tax rules under the respective admin sections for fine control.</div>
+        <a href="/admin/backend/shippingmethod/" class="btn btn-sm btn-outline-light">Shipping Methods</a>
+        <a href="/admin/backend/taxrule/" class="btn btn-sm btn-outline-light">Tax Rules</a>
+      </div>
+
+      <div class="card p-2">
+        <h6>Admin Profile</h6>
+        <div class="d-flex gap-2">
+          <a class="btn btn-sm btn-outline-light" href="{% url 'admin:password_change' %}">Change Password</a>
+          <a class="btn btn-sm btn-outline-light" href="{% url 'admin:app_list' 'auth' %}">Manage Users</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+      <div class="card p-2">
+        <h6>Theme Customization</h6>
+        <form id="themeForm" method="post" action="{% url 'admin:dashboard:admin-api-theme-settings' %}">
+          {% csrf_token %}
+          <div class="row g-2">
+            <div class="col-6 col-md-4"><label class="form-label small">Primary</label><input name="primary_color" id="primaryColor" type="color" class="form-control form-control-color" value="#3b82f6"></div>
+            <div class="col-6 col-md-4"><label class="form-label small">Accent</label><input name="accent_color" id="accentColor" type="color" class="form-control form-control-color" value="#22c55e"></div>
+            <div class="col-6 col-md-4"><label class="form-label small">Text</label><input name="text_color" id="textColor" type="color" class="form-control form-control-color" value="#e5e7eb"></div>
+            <div class="col-6 col-md-4"><label class="form-label small">Background</label><input name="background_color" id="backgroundColor" type="color" class="form-control form-control-color" value="#0f1115"></div>
+            <div class="col-6 col-md-4"><label class="form-label small">Surface</label><input name="surface_color" id="surfaceColor" type="color" class="form-control form-control-color" value="#111827"></div>
+            <div class="col-12 col-md-4"><label class="form-label small">Button Radius</label><input name="button_radius" id="buttonRadius" type="number" min="0" max="24" class="form-control form-control-sm" value="6"></div>
+            <div class="col-12"><label class="form-label small">Font Family</label><input name="font_family" id="fontFamily" class="form-control form-control-sm" value="Inter, system-ui, -apple-system, Segoe UI, Roboto"></div>
+          </div>
+          <div class="text-end mt-2"><button class="btn btn-sm btn-primary">Save</button></div>
+        </form>
+        <div class="mt-3">
+          <div id="preview" class="preview" style="background:#0f1115;color:#e5e7eb;font-family:Inter, system-ui;">
+            <h6 class="mb-2">Live Preview</h6>
+            <p class="mb-2">Buttons, cards, and text reflect your theme values.</p>
+            <button class="btn btn-sm" id="primaryBtn" style="background:#3b82f6;border-radius:6px;">Primary</button>
+            <button class="btn btn-sm" id="accentBtn" style="background:#22c55e;border-radius:6px;">Accent</button>
+            <div class="card p-2 mt-2"><div class="small">Card surface</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  async function hydrate(){
+    const store = await fetch('{% url 'admin:dashboard:admin-api-store-settings' %}').then(r=>r.json());
+    const sform = document.getElementById('storeForm');
+    ['name','email','phone','address','city','country'].forEach(id=>{ if (store[id]!==undefined) sform.querySelector(`[name=${id}]`).value = store[id] || '' });
+
+    const pay = await fetch('{% url 'admin:dashboard:admin-api-payment-settings' %}').then(r=>r.json());
+    const pform = document.getElementById('paymentForm');
+    pform.querySelector('#stripeEnabled').checked = !!pay.stripe_enabled;
+    pform.querySelector('#paypalEnabled').checked = !!pay.paypal_enabled;
+    pform.querySelector('#codEnabled').checked = !!pay.cod_enabled;
+    pform.querySelector('[name=stripe_publishable_key]').value = pay.stripe_publishable_key || '';
+    pform.querySelector('[name=stripe_secret_key]').value = pay.stripe_secret_key || '';
+    pform.querySelector('[name=paypal_client_id]').value = pay.paypal_client_id || '';
+    pform.querySelector('[name=paypal_secret]').value = pay.paypal_secret || '';
+
+    const theme = await fetch('{% url 'admin:dashboard:admin-api-theme-settings' %}').then(r=>r.json());
+    const tform = document.getElementById('themeForm');
+    const set = (n,v)=> tform.querySelector(`[name=${n}]`).value = v;
+    Object.entries(theme).forEach(([k,v])=>{ if (tform.querySelector(`[name=${k}]`)) set(k, v) });
+    applyPreview();
+  }
+
+  function applyPreview(){
+    const tform = document.getElementById('themeForm');
+    const primary = tform.querySelector('[name=primary_color]').value;
+    const accent = tform.querySelector('[name=accent_color]').value;
+    const bg = tform.querySelector('[name=background_color]').value;
+    const surface = tform.querySelector('[name=surface_color]').value;
+    const text = tform.querySelector('[name=text_color]').value;
+    const radius = parseInt(tform.querySelector('[name=button_radius]').value || '6', 10);
+    const font = tform.querySelector('[name=font_family]').value;
+    const preview = document.getElementById('preview');
+    preview.style.background = bg;
+    preview.style.color = text;
+    preview.style.fontFamily = font;
+    document.getElementById('primaryBtn').style.background = primary;
+    document.getElementById('accentBtn').style.background = accent;
+    document.getElementById('primaryBtn').style.borderRadius = radius + 'px';
+    document.getElementById('accentBtn').style.borderRadius = radius + 'px';
+    preview.querySelector('.card').style.background = surface;
+    preview.querySelector('.card').style.borderRadius = radius + 'px';
+  }
+
+  document.addEventListener('input', (e)=>{
+    if (e.target.closest('#themeForm')) applyPreview();
+  });
+
+  document.addEventListener('DOMContentLoaded', hydrate);
+</script>
+{% endblock %}
+
+

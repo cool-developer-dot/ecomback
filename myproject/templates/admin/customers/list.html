@@ -1,0 +1,127 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    .card { background: #111827; color: #e5e7eb; border: 1px solid #1f2937; border-radius: .5rem; }
+    .customers-table th, .customers-table td { vertical-align: middle; }
+    .filter-row .form-control, .filter-row .form-select { background: #1f3664; color: #e5e7eb; border-color: #1f2937; }
+    .avatar { width: 36px; height: 36px; border-radius: 9999px; object-fit: cover; }
+    .spark { width: 120px; height: 32px; }
+  </style>
+{% endblock %}
+
+{% block main_content %}
+<div class="container-fluid py-1">
+  <div class="d-flex justify-content-between align-items-center mb-2 gap-2 flex-wrap">
+    <h5 class="m-0">Customers</h5>
+    <div class="d-flex gap-2">
+      <a href="{% url 'admin:dashboard:admin-customers-export-csv' %}" class="btn btn-sm btn-outline-light">Export CSV</a>
+      <a href="{% url 'admin:dashboard:admin-customers-export-xlsx' %}" class="btn btn-sm btn-outline-light">Export Excel</a>
+    </div>
+  </div>
+
+  <div class="card p-2 mb-2">
+    <div class="row g-2 filter-row">
+      <div class="col-12 col-md-3"><input id="q" class="form-control form-control-sm" placeholder="Search name, email, phone" /></div>
+      <div class="col-6 col-md-2"><input id="min_spend" class="form-control form-control-sm" placeholder="Min spend" /></div>
+      <div class="col-6 col-md-2"><input id="max_spend" class="form-control form-control-sm" placeholder="Max spend" /></div>
+      <div class="col-6 col-md-2">
+        <select id="activity" class="form-select form-select-sm">
+          <option value="">Any activity</option>
+          <option value="active">Active (90d)</option>
+          <option value="inactive">Inactive (180d)</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <select id="segment" class="form-select form-select-sm">
+          <option value="">Default sort</option>
+          <option value="top">Top buyers</option>
+          <option value="inactive">Inactive users</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-1 d-flex justify-content-end gap-2">
+        <button id="applyFilters" class="btn btn-sm btn-primary">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-0">
+    <div class="table-responsive">
+      <table class="table table-dark table-striped align-middle mb-0 customers-table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th class="text-center" style="width: 100px;">Orders</th>
+            <th class="text-end" style="width: 120px;">Total Spend</th>
+            <th style="width: 140px;">Last Login</th>
+            <th style="width: 140px;">Activity</th>
+          </tr>
+        </thead>
+        <tbody id="customersBody">
+          <tr><td colspan="7" class="text-muted text-center">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const customersApiUrl = "{% url 'admin:dashboard:admin-customers-api' %}";
+  function renderSparkline(canvas, series){
+    new Chart(canvas, {
+      type: 'line',
+      data: { labels: series.map((_,i)=>i+1), datasets: [{ data: series, borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,.2)', fill: true, tension: .3, pointRadius: 0, borderWidth: 1 }]},
+      options: { responsive: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false } }, elements: { line: { borderJoinStyle: 'round' } } }
+    });
+  }
+
+  async function loadCustomers(){
+    const params = new URLSearchParams();
+    for (const id of ['q','min_spend','max_spend','activity','segment']){
+      const v = document.getElementById(id).value.trim();
+      if (v) params.set(id, v);
+    }
+    const res = await fetch(customersApiUrl + '?' + params.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+    const data = await res.json();
+    const tbody = document.getElementById('customersBody');
+    if (!data.customers.length){
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted">No customers</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.customers.map(c => `
+      <tr>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            ${c.image_url ? `<img class="avatar" src="${c.image_url}" alt="">` : `<div class="avatar bg-secondary d-inline-block"></div>`}
+            <div>
+              <div class="fw-semibold">${c.name}</div>
+              <div class="text-muted small">Joined via admin</div>
+            </div>
+          </div>
+        </td>
+        <td>${c.email}</td>
+        <td>${c.phone || ''}</td>
+        <td class="text-center">${c.orders_count}</td>
+        <td class="text-end">$${c.total_spend.toFixed(2)}</td>
+        <td>${c.last_login ? new Date(c.last_login).toLocaleString() : ''}</td>
+        <td><canvas class="spark"></canvas></td>
+      </tr>
+    `).join('');
+    // render sparklines
+    const canvases = document.querySelectorAll('#customersBody .spark');
+    canvases.forEach((cv, idx) => renderSparkline(cv, data.customers[idx].series));
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadCustomers();
+    document.getElementById('applyFilters').addEventListener('click', loadCustomers);
+  });
+</script>
+{% endblock %}
+
+
